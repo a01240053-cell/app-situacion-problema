@@ -1,245 +1,119 @@
+# app.py: la pantalla de la app.
+# Muestra las variables de logica.py: no necesitas cambiar este archivo.
+# Si quieres cambiar los colores o la tipografía, usa .streamlit/config.toml.
 
-from datos import cargar
+import streamlit as st
 
-# ==============================================================
-# TU BASE DE DATOS
-# ==============================================================
+# Ejecutar este archivo en Thonny (F5) abre la app en el navegador
+if not st.runtime.exists():
+    import sys
+    from streamlit.web import cli
+    sys.argv = ["streamlit", "run", __file__, "--server.runOnSave", "true", "--server.showEmailPrompt", "false"]
+    sys.exit(cli.main())
 
-ARCHIVO = "empleo_ingresos_juarez.csv"
+import logica
 
-filas = cargar(ARCHIVO)
+st.set_page_config(page_title=logica.nombre_app, layout="wide")
 
-# ==============================================================
-# TU APP
-# ==============================================================
 
-nombre_app = "Empleo e ingresos en Juárez"
-
-descripcion_app = "Compara los ingresos y el nivel de estudios de las personas que trabajan en Juárez, Chihuahua y Monterrey."
-
-persona = "Estudiante universitario"
-
-quien_es = "Estudiante próximo a graduarse que busca oportunidades laborales en diferentes ciudades."
-
-decision = "Decidir en qué ciudad le conviene buscar empleo."
-
-# ==============================================================
-# ¿En qué ciudad se obtiene el mayor ingreso promedio?
-# ==============================================================
-
-pregunta_1 = "¿En qué ciudad se obtiene el mayor ingreso promedio?"
-
-# ---------- Funciones auxiliares ----------
-
-ciudades = ["Juárez", "Chihuahua", "Monterrey"]
-
-def promedio_ciudad(ciudad):
-    total = 0
-    cantidad = 0
-
-    for fila in filas:
-        if fila["ciudad"] == ciudad:
-            if fila["ingreso_mensual"] is not None:
-                total = total + fila["ingreso_mensual"]
-                cantidad = cantidad + 1
-
-    if cantidad > 0:
-        return total / cantidad
-
-    return None
-
-# ---------- Respuesta ----------
-
-def calcular_respuesta_1():
-    mejor_ciudad = ""
-    mayor_ingreso = -1
-
-    for ciudad in ciudades:
-        promedio = promedio_ciudad(ciudad)
-
-        if promedio is not None:
-            if promedio > mayor_ingreso:
-                mayor_ingreso = promedio
-                mejor_ciudad = ciudad
-
-    if mejor_ciudad == "":
-        return "No hay datos de ingresos disponibles."
-
-    return f"{mejor_ciudad}, con un ingreso promedio mensual de ${mayor_ingreso:,.2f} MXN."
-
-respuesta_1 = calcular_respuesta_1()
-
-# ---------- Gráfica ----------
-
-titulo_grafica_1 = "Ingreso mensual promedio por ciudad (MXN)"
-
-opciones_grafica_1 = []
-
-for ciudad in ciudades:
-    if promedio_ciudad(ciudad) is not None:
-        opciones_grafica_1.append(ciudad)
-
-def calcular_valores_grafica_1(opciones):
-    valores = []
-
+def grafica(titulo, opciones, valores, nombre_opciones, nombre_valores):
+    # La gráfica es opcional: si no hay opciones, no se muestra
+    if len(opciones) == 0:
+        return
+    st.subheader(titulo)
+    if len(opciones) != len(valores):
+        st.warning(f"La gráfica no se puede dibujar: en logica.py, {nombre_opciones} tiene {len(opciones)} "
+                   f"elementos y {nombre_valores} tiene {len(valores)}. Deben tener los mismos.")
+        return
+    # Las opciones se muestran como texto, también si son números (por ejemplo, años)
+    etiquetas = []
     for opcion in opciones:
-        valor = promedio_ciudad(opcion)
-        valores.append(round(valor, 2))
-
-    return valores
-
-valores_grafica_1 = calcular_valores_grafica_1(opciones_grafica_1)
-
-# ---------- Cómo se calculó ----------
-
-pasos_1 = [
-    "Se separaron los registros por ciudad.",
-    "Se sumaron los ingresos mensuales disponibles.",
-    "Se dividió la suma entre la cantidad de personas con ingreso registrado.",
-    "Se compararon los promedios para identificar la ciudad con mayor ingreso."
-]
-
-# ==============================================================
-# ¿Qué nivel de estudios tiene el mayor ingreso promedio?
-# ==============================================================
-
-pregunta_2 = "¿Qué nivel de estudios tiene el mayor ingreso promedio?"
-
-# ---------- Funciones auxiliares ----------
-
-niveles = []
-
-for fila in filas:
-    nivel = fila["nivel_escolar"]
-
-    if nivel is not None and nivel != "":
-        if nivel not in niveles:
-            niveles.append(nivel)
-
-def promedio_nivel(nivel):
-    total = 0
-    cantidad = 0
-
-    for fila in filas:
-        if fila["nivel_escolar"] == nivel:
-            if fila["ingreso_mensual"] is not None:
-                total = total + fila["ingreso_mensual"]
-                cantidad = cantidad + 1
-
-    if cantidad > 0:
-        return total / cantidad
-
-    return None
-
-# ---------- Respuesta ----------
-
-def calcular_respuesta_2():
-    mejor_nivel = ""
-    mayor_ingreso = -1
-
-    for nivel in niveles:
-        promedio = promedio_nivel(nivel)
-
-        if promedio is not None:
-            if promedio > mayor_ingreso:
-                mayor_ingreso = promedio
-                mejor_nivel = nivel
-
-    if mejor_nivel == "":
-        return "No hay datos de ingresos disponibles."
-
-    return f"{mejor_nivel}, con un ingreso promedio mensual de ${mayor_ingreso:,.2f} MXN."
-
-respuesta_2 = calcular_respuesta_2()
-
-# ---------- Gráfica ----------
-
-titulo_grafica_2 = "Ingreso mensual promedio por nivel de estudios (MXN)"
-
-opciones_grafica_2 = []
-
-for nivel in niveles:
-    if promedio_nivel(nivel) is not None:
-        opciones_grafica_2.append(nivel)
-
-def calcular_valores_grafica_2(opciones):
-    valores = []
-
-    for opcion in opciones:
-        valor = promedio_nivel(opcion)
-        valores.append(round(valor, 2))
-
-    return valores
-
-valores_grafica_2 = calcular_valores_grafica_2(opciones_grafica_2)
-
-# ---------- Cómo se calculó ----------
-
-pasos_2 = [
-    "Se identificaron los diferentes niveles de estudios.",
-    "Se sumaron los ingresos disponibles de cada nivel escolar.",
-    "Se calculó el ingreso promedio de cada nivel.",
-    "Se compararon los resultados para identificar el nivel con mayor ingreso."
-]
-
-# ==============================================================
-# ¿Cuántas personas con estudios universitarios tienen trabajo en cada ciudad?
-# ==============================================================
-
-pregunta_3 = "¿Cuántas personas con estudios universitarios tienen trabajo en cada ciudad?"
-
-# ---------- Funciones auxiliares ----------
-
-def contar_universitarios(ciudad):
-    cantidad = 0
-
-    for fila in filas:
-        if fila["ciudad"] == ciudad:
-            nivel = fila["nivel_escolar"]
-
-            if nivel is not None:
-                nivel = nivel.lower()
-
-                if nivel in ["licenciatura", "profesional", "universidad", "universitario", "maestría", "doctorado"]:
-                    cantidad = cantidad + 1
-
-    return cantidad
-
-# ---------- Respuesta ----------
-
-def calcular_respuesta_3():
-    juarez = contar_universitarios("Juárez")
-    chihuahua = contar_universitarios("Chihuahua")
-    monterrey = contar_universitarios("Monterrey")
-
-    return f"Juárez: {juarez} personas; Chihuahua: {chihuahua} personas; Monterrey: {monterrey} personas."
-
-respuesta_3 = calcular_respuesta_3()
-
-# ---------- Gráfica ----------
-
-titulo_grafica_3 = "Personas encuestadas con estudios universitarios por ciudad"
-
-opciones_grafica_3 = ciudades
-
-def calcular_valores_grafica_3(opciones):
-    valores = []
-
-    for opcion in opciones:
-        valor = contar_universitarios(opcion)
-        valores.append(valor)
-
-    return valores
-
-valores_grafica_3 = calcular_valores_grafica_3(opciones_grafica_3)
-
-# ---------- Cómo se calculó ----------
-
-pasos_3 = [
-    "Se identificaron las personas con estudios universitarios y de posgrado.",
-    "Se clasificaron los registros según su ciudad.",
-    "Se contó la cantidad de personas que cumplen con estas características.",
-    "Se compararon las cantidades registradas en las tres ciudades."
-]
+        etiquetas.append(str(opcion))
+    st.bar_chart({"Opción": etiquetas, "Valor": valores}, x="Opción", y="Valor", sort=False)
 
 
+def pasos(lista):
+    st.subheader("Cómo se calculó")
+    texto = ""
+    numero = 1
+    for paso in lista:
+        texto = texto + str(numero) + ". " + str(paso) + "\n"
+        numero = numero + 1
+    st.markdown(texto)
+
+
+def pagina_de_pregunta(numero, pregunta, respuesta, titulo, opciones, valores, lista_de_pasos):
+    st.caption("PREGUNTA " + str(numero))
+    st.title(pregunta)
+    with st.container(border=True):
+        st.caption("RESPUESTA")
+        st.header(respuesta)
+    grafica(titulo, opciones, valores, "opciones_grafica_" + str(numero), "valores_grafica_" + str(numero))
+    pasos(lista_de_pasos)
+
+
+def inicio():
+    st.title(logica.nombre_app)
+    st.markdown("*" + logica.descripcion_app + "*")
+    st.divider()
+
+    columna_1, columna_2, columna_3 = st.columns(3)
+    with columna_1:
+        st.caption(logica.pregunta_1)
+        st.subheader(logica.respuesta_1)
+    with columna_2:
+        st.caption(logica.pregunta_2)
+        st.subheader(logica.respuesta_2)
+    with columna_3:
+        st.caption(logica.pregunta_3)
+        st.subheader(logica.respuesta_3)
+
+    st.divider()
+    st.caption(f"La app analiza las {len(logica.filas)} filas de {logica.ARCHIVO}.")
+    with st.expander("Ver una fila de la base de datos"):
+        st.write(logica.filas[0])
+
+
+def pregunta_1():
+    # La gráfica es opcional: si sus variables no están en logica.py, no se muestra
+    pagina_de_pregunta(1, logica.pregunta_1, logica.respuesta_1,
+                       getattr(logica, "titulo_grafica_1", ""),
+                       getattr(logica, "opciones_grafica_1", []),
+                       getattr(logica, "valores_grafica_1", []),
+                       logica.pasos_1)
+
+
+def pregunta_2():
+    # La gráfica es opcional: si sus variables no están en logica.py, no se muestra
+    pagina_de_pregunta(2, logica.pregunta_2, logica.respuesta_2,
+                       getattr(logica, "titulo_grafica_2", ""),
+                       getattr(logica, "opciones_grafica_2", []),
+                       getattr(logica, "valores_grafica_2", []),
+                       logica.pasos_2)
+
+
+def pregunta_3():
+    # La gráfica es opcional: si sus variables no están en logica.py, no se muestra
+    pagina_de_pregunta(3, logica.pregunta_3, logica.respuesta_3,
+                       getattr(logica, "titulo_grafica_3", ""),
+                       getattr(logica, "opciones_grafica_3", []),
+                       getattr(logica, "valores_grafica_3", []),
+                       logica.pasos_3)
+
+
+pagina = st.navigation([
+    st.Page(inicio, title="Inicio", default=True),
+    st.Page(pregunta_1, title="Pregunta 1"),
+    st.Page(pregunta_2, title="Pregunta 2"),
+    st.Page(pregunta_3, title="Pregunta 3"),
+])
+
+with st.sidebar:
+    with st.container(border=True):
+        st.caption("ESTA APP ES PARA")
+        st.markdown("**" + logica.persona + "**")
+        st.write(logica.quien_es)
+        st.caption("SU DECISIÓN")
+        st.write(logica.decision)
+
+pagina.run()
