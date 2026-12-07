@@ -1,3 +1,4 @@
+
 from datos import cargar
 
 # ==============================================================
@@ -240,4 +241,5 @@ pasos_3 = [
     "Se contó la cantidad de personas que cumplen con estas características.",
     "Se compararon las cantidades registradas en las tres ciudades."
 ]
+
 
